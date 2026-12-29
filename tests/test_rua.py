@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rua.agent import run
+from rua.agent import decide, run
 from rua.body_state import estimate
 from rua.executor import Simulator
 from rua.memory import Memory
@@ -12,6 +12,21 @@ TASK = json.loads(Path("examples/find-red-object.json").read_text(encoding="utf8
 
 
 class Offline(unittest.TestCase):
+    def test_policy_failure(self):
+        def unavailable(*args):
+            raise TimeoutError()
+        report = run(Simulator(TASK, self.mem), unavailable)
+        self.assertEqual(report["status"], "policy_error")
+        self.assertEqual([s["request"]["tool"] for s in report["trace"]],
+                         ["get_state", "observe", "get_state"])
+
+    def test_stop_bypasses_policy(self):
+        def checked(event, state, views, home):
+            self.assertTrue(estimate(state).ready)
+            return decide(event, state, views, home)
+        report = run(Simulator(TASK, self.mem, "blocked"), checked)
+        self.assertEqual(report["status"], "stopped")
+
     def setUp(self):
         self.mem = Memory(":memory:")
         self.addCleanup(self.mem.db.close)

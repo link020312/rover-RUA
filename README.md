@@ -9,7 +9,7 @@
 | 技术路线 | 首阶段采用 RUA，优先验证工具调用与反馈闭环 |
 | 首个任务 | 已定义目标搜索、位置记录与返回起点的验收条件 |
 | 智能体接口 | 已拟定观测、记忆、决策和执行反馈契约 |
-| 模型推理 | 候选 Qwen3-VL-4B-Instruct 量化版，尚未部署或评测 |
+| 模型推理 | 已接入本地 Qwen3-VL-4B-Instruct Q4_K_M，完成合成图和工具调用初测 |
 | 运行与验证 | v0.1 已跑通离线规则策略，尚未接入实车或完成模型评测 |
 
 ## 运行 v0.1
@@ -25,6 +25,21 @@ python -m unittest discover -s tests -v
 
 场景包括 normal、not_found、blocked、stale、lost、stop_timeout、return_failed。
 输出 JSON 包含运行编号、最终状态、到达标志、目标记录和逐步请求回执。默认写入 rua.sqlite3，每次运行独立。使用 `--db ":memory:"` 可临时运行。
+
+## v0.2 本地模型实验
+
+在上述 PowerShell 环境中启动本机 Ollama，并运行以下命令。
+
+```powershell
+ollama pull qwen3-vl:4b-instruct-q4_K_M
+python tools/probe_ollama.py
+python tools/probe_ollama.py --reverse
+python -m rua --policy ollama --db ":memory:"
+```
+
+读图测试使用程序生成的 336×336 红蓝图，预期回答 LEFT。模拟任务单独测试模型依据结构化观测选择工具的能力，尚未接收相机画面。模型只选工具名，参数由本地程序绑定，执行器校验请求。状态失效时直接请求停止。推理服务异常或输出无法解析时报告 policy_error，不自动切换规则策略。
+
+首次观测由程序发起。加上 --reverse 后红色区域在右侧，预期回答 RIGHT。
 
 ## 从哪里开始
 
