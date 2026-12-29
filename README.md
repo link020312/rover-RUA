@@ -10,7 +10,21 @@
 | 首个任务 | 已定义目标搜索、位置记录与返回起点的验收条件 |
 | 智能体接口 | 已拟定观测、记忆、决策和执行反馈契约 |
 | 模型推理 | 候选 Qwen3-VL-4B-Instruct 量化版，尚未部署或评测 |
-| 运行与验证 | 尚无可运行智能体、实机接入或实验结论 |
+| 运行与验证 | v0.1 已跑通离线规则策略，尚未接入实车或完成模型评测 |
+
+## 运行 v0.1
+
+在仓库根目录使用 Python 3.10+ 和 PowerShell，运行和测试均仅需标准库。
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m rua
+python -m rua --scenario blocked
+python -m unittest discover -s tests -v
+```
+
+场景包括 normal、not_found、blocked、stale、lost、stop_timeout、return_failed。
+输出 JSON 包含运行编号、最终状态、到达标志、目标记录和逐步请求回执。默认写入 rua.sqlite3，每次运行独立。使用 `--db ":memory:"` 可临时运行。
 
 ## 从哪里开始
 
