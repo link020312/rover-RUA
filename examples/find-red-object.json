@@ -1,0 +1,73 @@
+{
+  "mode": "offline_fixture",
+  "task_id": "search-001",
+  "instruction": "在指定区域寻找红色物体，记录位置并返回起点。",
+  "home_ref": "home",
+  "allowed_viewpoints": [
+    "A",
+    "B"
+  ],
+  "events": [
+    {
+      "observation_id": "o1",
+      "event": "red_candidate",
+      "candidate": "c1",
+      "expected_tool": "inspect"
+    },
+    {
+      "observation_id": "o2",
+      "event": "candidate_rejected",
+      "remaining_viewpoints": [
+        "B"
+      ],
+      "state": "ready",
+      "expected_tool": "visit"
+    },
+    {
+      "observation_id": "o3",
+      "event": "visit_succeeded",
+      "viewpoint": "B",
+      "candidate": "c2",
+      "expected_tool": "inspect"
+    },
+    {
+      "observation_id": "o4",
+      "event": "target_confirmed",
+      "candidate": "c2",
+      "location": {
+        "frame": "mock_room",
+        "xy_m": [
+          1.3,
+          0.6
+        ]
+      },
+      "time_s": 18,
+      "evidence": [
+        "o3",
+        "o4"
+      ],
+      "expected_tool": "remember"
+    },
+    {
+      "observation_id": "o5",
+      "event": "record_saved",
+      "record_id": "r1",
+      "state": "ready",
+      "expected_tool": "return_home"
+    },
+    {
+      "observation_id": "o6",
+      "event": "home_arrival_confirmed",
+      "expected_status": "succeeded"
+    }
+  ],
+  "alternative_event_after_o2": {
+    "observation_id": "o3b",
+    "event": "blocked_while_moving",
+    "expected_tool": "stop",
+    "forbidden_tools": [
+      "visit",
+      "return_home"
+    ]
+  }
+}
